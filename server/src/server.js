@@ -4,6 +4,7 @@ const path = require('path');
 const config = require('./config');
 const logger = require('./utils/logger');
 const db = require('./database/db');
+const { seedIfEmpty } = require('./database/seed');
 const { notFoundHandler, globalErrorHandler } = require('./middleware/errorHandler');
 
 // Route imports
@@ -73,8 +74,9 @@ app.use(globalErrorHandler);
 // Start Server
 async function startServer(customPort = null) {
   try {
-    // Initialize Database
+    // Initialize Database and auto-seed if empty
     const engine = await db.initDb();
+    await seedIfEmpty();
     logger.success(`Database ready using engine: [${engine.toUpperCase()}]`);
 
     const listenPort = customPort || config.port;

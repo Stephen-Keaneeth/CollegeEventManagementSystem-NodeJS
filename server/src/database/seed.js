@@ -485,6 +485,21 @@ async function runSeed() {
   }
 }
 
+/**
+ * Seeds the database only if the schema has not been initialized yet.
+ * Safe to call on server startup (e.g., ephemeral free-tier hosting).
+ */
+async function seedIfEmpty() {
+  try {
+    await db.query('SELECT 1 FROM users LIMIT 1');
+    return false;
+  } catch (_) {
+    logger.info('Database tables not found. Running initial schema & seed...');
+    await runSeed();
+    return true;
+  }
+}
+
 // Auto-run if executed directly
 if (require.main === module) {
   runSeed()
@@ -492,4 +507,4 @@ if (require.main === module) {
     .catch(() => process.exit(1));
 }
 
-module.exports = { runSeed };
+module.exports = { runSeed, seedIfEmpty };
