@@ -16,6 +16,9 @@ module.exports = {
       user: process.env.DB_USER || 'root',
       password: process.env.DB_PASSWORD || '',
       database: process.env.DB_NAME || 'college_events',
+      ...(process.env.DB_SSL === 'true'
+        ? { ssl: { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true' } }
+        : {}),
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0

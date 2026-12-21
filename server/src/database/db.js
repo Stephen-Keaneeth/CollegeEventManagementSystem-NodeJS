@@ -27,11 +27,16 @@ async function initDb() {
         port: config.db.mysql.port,
         user: config.db.mysql.user,
         password: config.db.mysql.password,
-        connectTimeout: 3000
+        ...(config.db.mysql.ssl ? { ssl: config.db.mysql.ssl } : {}),
+        connectTimeout: 10000
       });
 
-      // Ensure database exists
-      await connection.query(`CREATE DATABASE IF NOT EXISTS \`${config.db.mysql.database}\`;`);
+      // Ensure database exists (skip gracefully if managed DB restricts CREATE DATABASE)
+      try {
+        await connection.query(`CREATE DATABASE IF NOT EXISTS \`${config.db.mysql.database}\`;`);
+      } catch (createErr) {
+        logger.warn(`Skipping CREATE DATABASE (${createErr.message}); assuming database '${config.db.mysql.database}' already exists.`);
+      }
       await connection.end();
 
       mysqlPool = mysql.createPool(config.db.mysql);

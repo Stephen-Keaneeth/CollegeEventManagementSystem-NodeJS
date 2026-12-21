@@ -4,10 +4,15 @@
   "description": "Full-Stack College Event Management System (React, Express, MySQL/SQLite, Chart.js)",
   "scripts": {
     "install:all": "cd server && npm install && cd ../client && npm install",
+    "build": "cd client && npm install --include=dev && npm run build && cd ../server && npm install",
+    "start": "cd server && npm start",
     "server": "cd server && npm run dev",
     "client": "cd client && npm run dev",
     "seed": "cd server && npm run seed",
     "test": "cd server && npm test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "keywords": ["college", "event-management", "full-stack", "react", "express", "mysql"],
   "author": "College Event Manager Team",
